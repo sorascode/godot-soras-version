@@ -37,7 +37,7 @@
 
 bool GodotCollisionSolver2D::solve_static_world_boundary(const GodotShape2D *p_shape_A, const Transform2Di &p_transform_A, const GodotShape2D *p_shape_B, const Transform2Di &p_transform_B, const Vector2i &p_motion_B, CallbackResult p_result_callback, void *p_userdata, bool p_swap_result) {
 	const GodotWorldBoundaryShape2D *world_boundary = static_cast<const GodotWorldBoundaryShape2D *>(p_shape_A);
-	if (p_shape_B->get_type() == PhysicsServer2D::SHAPE_WORLD_BOUNDARY) {
+	if (p_shape_B->get_type() == PS2DE::SHAPE_WORLD_BOUNDARY) {
 		return false;
 	}
 
@@ -78,7 +78,7 @@ bool GodotCollisionSolver2D::solve_static_world_boundary(const GodotShape2D *p_s
 
 bool GodotCollisionSolver2D::solve_separation_ray(const GodotShape2D *p_shape_A, const Vector2i &p_motion_A, const Transform2Di &p_transform_A, const GodotShape2D *p_shape_B, const Transform2Di &p_transform_B, CallbackResult p_result_callback, void *p_userdata, bool p_swap_result, Vector2 *r_sep_axis) {
 	const GodotSeparationRayShape2D *ray = static_cast<const GodotSeparationRayShape2D *>(p_shape_A);
-	if (p_shape_B->get_type() == PhysicsServer2D::SHAPE_SEPARATION_RAY) {
+	if (p_shape_B->get_type() == PS2DE::SHAPE_SEPARATION_RAY) {
 		return false;
 	}
 
@@ -169,8 +169,8 @@ bool GodotCollisionSolver2D::concave_callback(void *p_userdata, GodotShape2D *p_
 }
 
 bool GodotCollisionSolver2D::solve(const GodotShape2D *p_shape_A, const Transform2Di &p_transform_A, const Vector2i &p_motion_A, const GodotShape2D *p_shape_B, const Transform2Di &p_transform_B, const Vector2i &p_motion_B, CallbackResult p_result_callback, void *p_userdata, Vector2 *r_sep_axis) {
-	PhysicsServer2D::ShapeType type_A = p_shape_A->get_type();
-	PhysicsServer2D::ShapeType type_B = p_shape_B->get_type();
+	PS2DE::ShapeType type_A = p_shape_A->get_type();
+	PS2DE::ShapeType type_B = p_shape_B->get_type();
 
 	bool swap = false;
 
@@ -179,8 +179,8 @@ bool GodotCollisionSolver2D::solve(const GodotShape2D *p_shape_A, const Transfor
 		swap = true;
 	}
 
-	if (type_A == PhysicsServer2D::SHAPE_WORLD_BOUNDARY) {
-		if (type_B == PhysicsServer2D::SHAPE_WORLD_BOUNDARY) {
+	if (type_A == PS2DE::SHAPE_WORLD_BOUNDARY) {
+		if (type_B == PS2DE::SHAPE_WORLD_BOUNDARY) {
 			WARN_PRINT_ONCE("Collisions between world boundaries are not supported.");
 			return false;
 		}
@@ -191,8 +191,8 @@ bool GodotCollisionSolver2D::solve(const GodotShape2D *p_shape_A, const Transfor
 			return solve_static_world_boundary(p_shape_A, p_transform_A, p_shape_B, p_transform_B, p_motion_B, p_result_callback, p_userdata, false);
 		}
 
-	} else if (type_A == PhysicsServer2D::SHAPE_SEPARATION_RAY) {
-		if (type_B == PhysicsServer2D::SHAPE_SEPARATION_RAY) {
+	} else if (type_A == PS2DE::SHAPE_SEPARATION_RAY) {
+		if (type_B == PS2DE::SHAPE_SEPARATION_RAY) {
 			WARN_PRINT_ONCE("Collisions between two rays are not supported.");
 			return false; //no ray-ray
 		}

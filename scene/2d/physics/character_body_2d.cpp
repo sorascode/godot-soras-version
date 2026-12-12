@@ -32,6 +32,7 @@
 
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
+#include "servers/physics_2d/physics_server_2d.h"
 
 void CharacterBody2D::_bind_methods() {
 	GDVIRTUAL_BIND(_is_riding_solid, "solid");
@@ -57,7 +58,7 @@ void CharacterBody2D::_bind_methods() {
 }
 
 CharacterBody2D::CharacterBody2D() :
-		PhysicsBody2D(PhysicsServer2D::BODY_MODE_KINEMATIC, PhysicsServer2D::COLLIDER_TYPE_ACTOR) {
+		PhysicsBody2D(PS2DE::BODY_MODE_KINEMATIC, PS2DE::COLLIDER_TYPE_ACTOR) {
 	PhysicsServer2D::get_singleton()->body_set_is_riding_solid(get_rid(), callable_mp(this, &CharacterBody2D::_is_riding_solid));
 	PhysicsServer2D::get_singleton()->body_set_is_riding_one_way(get_rid(), callable_mp(this, &CharacterBody2D::_is_riding_one_way));
 	PhysicsServer2D::get_singleton()->body_set_squish(get_rid(), callable_mp(this, &CharacterBody2D::_squish));
@@ -71,7 +72,7 @@ bool CharacterBody2D::move_h_exact(int32_t p_amount, const Callable &p_callback,
 	int move_dir = SIGN(p_amount);
 	Vector2i move_dir_vector = Vector2i(move_dir, 0);
 	int amount_moved = 0;
-	PhysicsServer2D::CollisionResult r_result;
+	PS2DT::CollisionResult r_result;
 	while (p_amount != 0)
 	{
 		bool colliding = collides_at(move_dir_vector, &r_result);
@@ -105,8 +106,8 @@ bool CharacterBody2D::move_v_exact(int32_t p_amount, const Callable &p_callback,
 	int move_dir = SIGN(p_amount);
 	Vector2i move_dir_vector = Vector2i(0, move_dir);
 	int amount_moved = 0;
-	PhysicsServer2D::CollisionResult r_result;
-	PhysicsServer2D::CollisionResults r_results;
+	PS2DT::CollisionResult r_result;
+	PS2DT::CollisionResults r_results;
 	while (p_amount != 0)
 	{
 		bool colliding = collides_at(move_dir_vector, &r_result);
@@ -126,7 +127,7 @@ bool CharacterBody2D::move_v_exact(int32_t p_amount, const Callable &p_callback,
 			return true;
 		}
 		if (p_amount > 0 && !ignores_one_way) {
-			colliding = collides_at_all_outside(move_dir_vector, &r_results, PhysicsServer2D::COLLIDER_TYPE_ONE_WAY);
+			colliding = collides_at_all_outside(move_dir_vector, &r_results, PS2DE::COLLIDER_TYPE_ONE_WAY);
 			if (colliding)
 			{
 				position_delta.y = 0;
@@ -151,7 +152,7 @@ bool CharacterBody2D::move_v_exact(int32_t p_amount, const Callable &p_callback,
 }
 
 bool CharacterBody2D::on_ground() {
-	return collides_at(Vector2i(0, 1)) || (!ignores_one_way && collides_at_all_outside(Vector2i(0, 1), nullptr, PhysicsServer2D::COLLIDER_TYPE_ONE_WAY));
+	return collides_at(Vector2i(0, 1)) || (!ignores_one_way && collides_at_all_outside(Vector2i(0, 1), nullptr, PS2DE::COLLIDER_TYPE_ONE_WAY));
 }
 
 void CharacterBody2D::set_ignores_one_way(bool p_enable) {

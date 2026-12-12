@@ -29,8 +29,10 @@
 /**************************************************************************/
 
 #include "solid_body_2d.h"
+
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
+#include "servers/physics_2d/physics_server_2d.h"
 
 #ifndef NAVIGATION_2D_DISABLED
 #include "scene/resources/2d/navigation_mesh_source_geometry_data_2d.h"
@@ -43,7 +45,7 @@ Callable SolidBody2D::_navmesh_source_geometry_parsing_callback;
 RID SolidBody2D::_navmesh_source_geometry_parser;
 
 SolidBody2D::SolidBody2D() :
-		PhysicsBody2D(PhysicsServer2D::BODY_MODE_KINEMATIC, PhysicsServer2D::COLLIDER_TYPE_SOLID) {
+		PhysicsBody2D(PS2DE::BODY_MODE_KINEMATIC, PS2DE::COLLIDER_TYPE_SOLID) {
 }
 
 #ifndef NAVIGATION_2D_DISABLED
@@ -144,7 +146,7 @@ bool SolidBody2D::move_h_exact_collide(int32_t p_amount, const Callable &p_callb
 	int move_dir = SIGN(p_amount);
 	Vector2i move_dir_vector = Vector2i(move_dir, 0);
 	int amount_moved = 0;
-	PhysicsServer2D::CollisionResult r_result;
+	PS2DT::CollisionResult r_result;
 	while (p_amount != 0)
 	{
 		bool colliding = collides_at(move_dir_vector, &r_result);
@@ -180,8 +182,8 @@ bool SolidBody2D::move_v_exact_collide(int32_t p_amount, const Callable &p_callb
 	int move_dir = SIGN(p_amount);
 	Vector2i move_dir_vector = Vector2i(0, move_dir);
 	int amount_moved = 0;
-	PhysicsServer2D::CollisionResult r_result;
-	PhysicsServer2D::CollisionResults r_results;
+	PS2DT::CollisionResult r_result;
+	PS2DT::CollisionResults r_results;
 	ObjectID collider_id;
 	Vector2i collision_point;
 	while (p_amount != 0)
@@ -195,7 +197,7 @@ bool SolidBody2D::move_v_exact_collide(int32_t p_amount, const Callable &p_callb
 			break;
 		}
 		if (p_amount > 0) {
-			colliding = collides_at_all_outside(move_dir_vector, &r_results, PhysicsServer2D::COLLIDER_TYPE_ONE_WAY);
+			colliding = collides_at_all_outside(move_dir_vector, &r_results, PS2DE::COLLIDER_TYPE_ONE_WAY);
 			if (colliding)
 			{
 				position_delta.y = 0;
@@ -237,9 +239,9 @@ bool SolidBody2D::move_h_exact(int32_t p_amount, const Callable &p_collision_cal
 }
 
 void SolidBody2D::move_h_exact_solid(int32_t p_amount, const Callable &p_collision_callback, const RID &p_pusher) {
-	PhysicsServer2D::CollisionResults r_results;
+	PS2DT::CollisionResults r_results;
 	if (is_collidable()) {
-		if (collides_at_all(Vector2i(p_amount, 0), &r_results, true, PhysicsServer2D::COLLIDER_TYPE_ACTOR | PhysicsServer2D::COLLIDER_TYPE_SIMULATED, true)) {
+		if (collides_at_all(Vector2i(p_amount, 0), &r_results, true, PS2DE::COLLIDER_TYPE_ACTOR | PS2DE::COLLIDER_TYPE_SIMULATED, true)) {
 			for (int i = 0; i < r_results.collision_count; i++) {
 				RID other = r_results.colliders[i];
 				int local_amount = PhysicsServer2D::get_singleton()->body_push_amount_h(get_rid(), p_amount, other);
@@ -290,9 +292,9 @@ bool SolidBody2D::move_v_exact(int32_t p_amount, const Callable &p_collision_cal
 }
 
 void SolidBody2D::move_v_exact_solid(int32_t p_amount, const Callable &p_collision_callback, const RID &p_pusher) {
-	PhysicsServer2D::CollisionResults r_results;
+	PS2DT::CollisionResults r_results;
 	if (is_collidable()) {
-		if (collides_at_all(Vector2i(0, p_amount), &r_results, true, PhysicsServer2D::COLLIDER_TYPE_ACTOR | PhysicsServer2D::COLLIDER_TYPE_SIMULATED, true)) {
+		if (collides_at_all(Vector2i(0, p_amount), &r_results, true, PS2DE::COLLIDER_TYPE_ACTOR | PS2DE::COLLIDER_TYPE_SIMULATED, true)) {
 			for (int i = 0; i < r_results.collision_count; i++) {
 				RID other = r_results.colliders[i];
 				int local_amount = PhysicsServer2D::get_singleton()->body_push_amount_v(get_rid(), p_amount, other);
@@ -318,7 +320,7 @@ void SolidBody2D::move_v_exact_solid(int32_t p_amount, const Callable &p_collisi
 }
 
 void SolidBody2D::move_v_exact_one_way(int32_t p_amount, const Callable &p_collision_callback, const RID &p_pusher) {
-	PhysicsServer2D::CollisionResults r_results;
+	PS2DT::CollisionResults r_results;
 	if (is_collidable()) {
 		for (const auto &other : riders) {
 			set_collidable(false);
@@ -326,7 +328,7 @@ void SolidBody2D::move_v_exact_one_way(int32_t p_amount, const Callable &p_colli
 			PhysicsServer2D::get_singleton()->body_set_carry_speed(other, transfer_speed);
 			set_collidable(true);
 		}
-		if (p_amount < 0 && collides_at_all(Vector2i(0, p_amount), &r_results, true, PhysicsServer2D::COLLIDER_TYPE_ACTOR | PhysicsServer2D::COLLIDER_TYPE_SIMULATED)) {
+		if (p_amount < 0 && collides_at_all(Vector2i(0, p_amount), &r_results, true, PS2DE::COLLIDER_TYPE_ACTOR | PS2DE::COLLIDER_TYPE_SIMULATED)) {
 			for (int i = 0; i < r_results.collision_count; i++) {
 				RID other = r_results.colliders[i];
 				if (riders.find(other) != nullptr || collides_at_with(Vector2i(), other)) {
@@ -345,7 +347,7 @@ void SolidBody2D::move_v_exact_one_way(int32_t p_amount, const Callable &p_colli
 
 void SolidBody2D::set_one_way_collision(bool p_enable) {
 	one_way_collision = p_enable;
-	set_collider_type(p_enable ? PhysicsServer2D::COLLIDER_TYPE_ONE_WAY : PhysicsServer2D::COLLIDER_TYPE_SOLID);
+	set_collider_type(p_enable ? PS2DE::COLLIDER_TYPE_ONE_WAY : PS2DE::COLLIDER_TYPE_SOLID);
 }
 
 bool SolidBody2D::is_one_way_collision_enabled() const {

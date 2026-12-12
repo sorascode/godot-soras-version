@@ -171,7 +171,7 @@ static void _generate_contacts_from_supports(const Vector2i *p_points_A, int p_p
 	contacts_func(points_A, pointcount_A, points_B, pointcount_B, p_collector);
 }
 
-template <typename ShapeA, typename ShapeB, bool castA = false, bool castB = false, bool withMargin = false>
+template <typename ShapeA, typename ShapeB>
 class SeparatorAxisTest2D {
 	const ShapeA *shape_A = nullptr;
 	const ShapeB *shape_B = nullptr;
@@ -185,6 +185,9 @@ class SeparatorAxisTest2D {
 #endif
 	Vector2i motion_A;
 	Vector2i motion_B;
+	bool cast_A = false;
+	bool cast_B = false;
+	bool with_margin = false;
 	real_t margin_A = 0.0;
 	real_t margin_B = 0.0;
 	_CollectorCallback2D *callback;
@@ -202,7 +205,7 @@ public:
 	}
 
 	_FORCE_INLINE_ bool test_cast() {
-		if (castA) {
+		if (cast_A) {
 			Vector2i na = motion_A.normalized();
 			if (!test_axis(na)) {
 				return false;
@@ -212,7 +215,7 @@ public:
 			}
 		}
 
-		if (castB) {
+		if (cast_B) {
 			Vector2i nb = motion_B.normalized();
 			if (!test_axis(nb)) {
 				return false;
@@ -236,19 +239,19 @@ public:
 
 		real_t min_A = 0.0, max_A = 0.0, min_B = 0.0, max_B = 0.0;
 
-		if (castA) {
+		if (cast_A) {
 			shape_A->project_range_cast(motion_A, axis, *transform_A, min_A, max_A);
 		} else {
 			shape_A->project_range(axis, *transform_A, min_A, max_A);
 		}
 
-		if (castB) {
+		if (cast_B) {
 			shape_B->project_range_cast(motion_B, axis, *transform_B, min_B, max_B);
 		} else {
 			shape_B->project_range(axis, *transform_B, min_B, max_B);
 		}
 
-		if (withMargin) {
+		if (with_margin) {
 			min_A -= margin_A;
 			max_A += margin_A;
 			min_B -= margin_B;
@@ -318,7 +321,7 @@ public:
 
 		Vector2i supports_A[max_supports];
 		int support_count_A;
-		if (castA) {
+		if (cast_A) {
 			shape_A->get_supports_transformed_cast(motion_A, -best_axis, *transform_A, supports_A, support_count_A);
 		} else {
 			shape_A->get_supports(transform_A->basis_xform_inv(-best_axis).normalized(), supports_A, support_count_A);
@@ -327,7 +330,7 @@ public:
 			}
 		}
 
-		if (withMargin) {
+		if (with_margin) {
 			for (int i = 0; i < support_count_A; i++) {
 				supports_A[i] += -best_axis * margin_A;
 			}
@@ -335,7 +338,7 @@ public:
 
 		Vector2i supports_B[max_supports];
 		int support_count_B;
-		if (castB) {
+		if (cast_B) {
 			shape_B->get_supports_transformed_cast(motion_B, best_axis, *transform_B, supports_B, support_count_B);
 		} else {
 			shape_B->get_supports(transform_B->basis_xform_inv(best_axis).normalized(), supports_B, support_count_B);
@@ -344,7 +347,7 @@ public:
 			}
 		}
 
-		if (withMargin) {
+		if (with_margin) {
 			for (int i = 0; i < support_count_B; i++) {
 				supports_B[i] += best_axis * margin_B;
 			}
@@ -359,7 +362,7 @@ public:
 		}
 	}
 
-	_FORCE_INLINE_ SeparatorAxisTest2D(const ShapeA *p_shape_A, const Transform2Di &p_transform_a, const ShapeB *p_shape_B, const Transform2Di &p_transform_b, _CollectorCallback2D *p_collector, const Vector2i &p_motion_A = Vector2i(), const Vector2i &p_motion_B = Vector2i(), real_t p_margin_A = 0, real_t p_margin_B = 0) {
+	_FORCE_INLINE_ SeparatorAxisTest2D(const ShapeA *p_shape_A, const Transform2Di &p_transform_a, const ShapeB *p_shape_B, const Transform2Di &p_transform_b, _CollectorCallback2D *p_collector, const Vector2i &p_motion_A, const Vector2i &p_motion_B, bool p_cast_A, bool p_cast_B, bool p_with_margin, real_t p_margin_A = 0, real_t p_margin_B = 0) {
 		margin_A = p_margin_A;
 		margin_B = p_margin_B;
 		shape_A = p_shape_A;
@@ -368,6 +371,9 @@ public:
 		transform_B = &p_transform_b;
 		motion_A = p_motion_A;
 		motion_B = p_motion_B;
+		cast_A = p_cast_A;
+		cast_B = p_cast_B;
+		with_margin = p_with_margin;
 		callback = p_collector;
 	}
 };
@@ -376,18 +382,17 @@ public:
 
 #define TEST_POINT(m_a, m_b) \
 	((!separator.test_axis(((m_a) - (m_b)).normalized())) || \
-			(castA && !separator.test_axis(((m_a) + p_motion_a - (m_b)).normalized())) || \
-			(castB && !separator.test_axis(((m_a) - ((m_b) + p_motion_b)).normalized())) || \
-			(castA && castB && !separator.test_axis(((m_a) + p_motion_a - ((m_b) + p_motion_b)).normalized())))
+			(p_cast_A && !separator.test_axis(((m_a) + p_motion_a - (m_b)).normalized())) || \
+			(p_cast_B && !separator.test_axis(((m_a) - ((m_b) + p_motion_b)).normalized())) || \
+			(p_cast_A && p_cast_B && !separator.test_axis(((m_a) + p_motion_a - ((m_b) + p_motion_b)).normalized())))
 
-typedef void (*CollisionFunc)(const GodotShape2D *, const Transform2Di &, const GodotShape2D *, const Transform2Di &, _CollectorCallback2D *p_collector, const Vector2i &, const Vector2i &, real_t, real_t);
+typedef void (*CollisionFunc)(const GodotShape2D *, const Transform2Di &, const GodotShape2D *, const Transform2Di &, _CollectorCallback2D *p_collector, const Vector2i &, const Vector2i &, bool, bool, bool, real_t, real_t);
 
-template <bool castA, bool castB, bool withMargin>
-static void _collision_segment_segment(const GodotShape2D *p_a, const Transform2Di &p_transform_a, const GodotShape2D *p_b, const Transform2Di &p_transform_b, _CollectorCallback2D *p_collector, const Vector2i &p_motion_a, const Vector2i &p_motion_b, real_t p_margin_A, real_t p_margin_B) {
+static void _collision_segment_segment(const GodotShape2D *p_a, const Transform2Di &p_transform_a, const GodotShape2D *p_b, const Transform2Di &p_transform_b, _CollectorCallback2D *p_collector, const Vector2i &p_motion_a, const Vector2i &p_motion_b, bool p_cast_A, bool p_cast_B, bool p_with_margin, real_t p_margin_A, real_t p_margin_B) {
 	const GodotSegmentShape2D *segment_A = static_cast<const GodotSegmentShape2D *>(p_a);
 	const GodotSegmentShape2D *segment_B = static_cast<const GodotSegmentShape2D *>(p_b);
 
-	SeparatorAxisTest2D<GodotSegmentShape2D, GodotSegmentShape2D, castA, castB, withMargin> separator(segment_A, p_transform_a, segment_B, p_transform_b, p_collector, p_motion_a, p_motion_b, p_margin_A, p_margin_B);
+	SeparatorAxisTest2D<GodotSegmentShape2D, GodotSegmentShape2D> separator(segment_A, p_transform_a, segment_B, p_transform_b, p_collector, p_motion_a, p_motion_b, p_cast_A, p_cast_B, p_with_margin, p_margin_A, p_margin_B);
 
 	if (!separator.test_previous_axis()) {
 		return;
@@ -405,7 +410,7 @@ static void _collision_segment_segment(const GodotShape2D *p_a, const Transform2
 		return;
 	}
 
-	if (withMargin) {
+	if (p_with_margin) {
 		//points grow to circles
 
 		if (TEST_POINT(p_transform_a.xform(segment_A->get_a()), p_transform_b.xform(segment_B->get_a()))) {
@@ -425,12 +430,11 @@ static void _collision_segment_segment(const GodotShape2D *p_a, const Transform2
 	separator.generate_contacts();
 }
 
-template <bool castA, bool castB, bool withMargin>
-static void _collision_segment_rectangle(const GodotShape2D *p_a, const Transform2Di &p_transform_a, const GodotShape2D *p_b, const Transform2Di &p_transform_b, _CollectorCallback2D *p_collector, const Vector2i &p_motion_a, const Vector2i &p_motion_b, real_t p_margin_A, real_t p_margin_B) {
+static void _collision_segment_rectangle(const GodotShape2D *p_a, const Transform2Di &p_transform_a, const GodotShape2D *p_b, const Transform2Di &p_transform_b, _CollectorCallback2D *p_collector, const Vector2i &p_motion_a, const Vector2i &p_motion_b, bool p_cast_A, bool p_cast_B, bool p_with_margin, real_t p_margin_A, real_t p_margin_B) {
 	const GodotSegmentShape2D *segment_A = static_cast<const GodotSegmentShape2D *>(p_a);
 	const GodotRectangleShape2D *rectangle_B = static_cast<const GodotRectangleShape2D *>(p_b);
 
-	SeparatorAxisTest2D<GodotSegmentShape2D, GodotRectangleShape2D, castA, castB, withMargin> separator(segment_A, p_transform_a, rectangle_B, p_transform_b, p_collector, p_motion_a, p_motion_b, p_margin_A, p_margin_B);
+	SeparatorAxisTest2D<GodotSegmentShape2D, GodotRectangleShape2D> separator(segment_A, p_transform_a, rectangle_B, p_transform_b, p_collector, p_motion_a, p_motion_b, p_cast_A, p_cast_B, p_with_margin, p_margin_A, p_margin_B);
 
 	if (!separator.test_previous_axis()) {
 		return;
@@ -452,7 +456,7 @@ static void _collision_segment_rectangle(const GodotShape2D *p_a, const Transfor
 		return;
 	}
 
-	if (withMargin) {
+	if (p_with_margin) {
 		Transform2Di inv = p_transform_b.affine_inverse();
 
 		Vector2i a = p_transform_a.xform(segment_A->get_a());
@@ -465,7 +469,7 @@ static void _collision_segment_rectangle(const GodotShape2D *p_a, const Transfor
 			return;
 		}
 
-		if constexpr (castA) {
+		if (p_cast_A) {
 			if (!separator.test_axis(rectangle_B->get_circle_axis(p_transform_b, inv, a + p_motion_a))) {
 				return;
 			}
@@ -474,7 +478,7 @@ static void _collision_segment_rectangle(const GodotShape2D *p_a, const Transfor
 			}
 		}
 
-		if constexpr (castB) {
+		if (p_cast_B) {
 			if (!separator.test_axis(rectangle_B->get_circle_axis(p_transform_b, inv, a - p_motion_b))) {
 				return;
 			}
@@ -483,7 +487,7 @@ static void _collision_segment_rectangle(const GodotShape2D *p_a, const Transfor
 			}
 		}
 
-		if constexpr (castA && castB) {
+		if (p_cast_A && p_cast_B) {
 			if (!separator.test_axis(rectangle_B->get_circle_axis(p_transform_b, inv, a - p_motion_b + p_motion_a))) {
 				return;
 			}
@@ -498,12 +502,11 @@ static void _collision_segment_rectangle(const GodotShape2D *p_a, const Transfor
 
 /////////
 
-template <bool castA, bool castB, bool withMargin>
-static void _collision_rectangle_rectangle(const GodotShape2D *p_a, const Transform2Di &p_transform_a, const GodotShape2D *p_b, const Transform2Di &p_transform_b, _CollectorCallback2D *p_collector, const Vector2i &p_motion_a, const Vector2i &p_motion_b, real_t p_margin_A, real_t p_margin_B) {
+static void _collision_rectangle_rectangle(const GodotShape2D *p_a, const Transform2Di &p_transform_a, const GodotShape2D *p_b, const Transform2Di &p_transform_b, _CollectorCallback2D *p_collector, const Vector2i &p_motion_a, const Vector2i &p_motion_b, bool p_cast_A, bool p_cast_B, bool p_with_margin, real_t p_margin_A, real_t p_margin_B) {
 	const GodotRectangleShape2D *rectangle_A = static_cast<const GodotRectangleShape2D *>(p_a);
 	const GodotRectangleShape2D *rectangle_B = static_cast<const GodotRectangleShape2D *>(p_b);
 
-	SeparatorAxisTest2D<GodotRectangleShape2D, GodotRectangleShape2D, castA, castB, withMargin> separator(rectangle_A, p_transform_a, rectangle_B, p_transform_b, p_collector, p_motion_a, p_motion_b, p_margin_A, p_margin_B);
+	SeparatorAxisTest2D<GodotRectangleShape2D, GodotRectangleShape2D> separator(rectangle_A, p_transform_a, rectangle_B, p_transform_b, p_collector, p_motion_a, p_motion_b, p_cast_A, p_cast_B, p_with_margin, p_margin_A, p_margin_B);
 
 	if (!separator.test_previous_axis()) {
 		return;
@@ -531,7 +534,7 @@ static void _collision_rectangle_rectangle(const GodotShape2D *p_a, const Transf
 		return;
 	}
 
-	if constexpr (withMargin) {
+	if (p_with_margin) {
 		Transform2Di invA = p_transform_a.affine_inverse();
 		Transform2Di invB = p_transform_b.affine_inverse();
 
@@ -539,7 +542,7 @@ static void _collision_rectangle_rectangle(const GodotShape2D *p_a, const Transf
 			return;
 		}
 
-		if constexpr (castA || castB) {
+		if (p_cast_A || p_cast_B) {
 			Transform2Di aofs = p_transform_a;
 			aofs.columns[2] += p_motion_a;
 
@@ -549,19 +552,19 @@ static void _collision_rectangle_rectangle(const GodotShape2D *p_a, const Transf
 			[[maybe_unused]] Transform2Di aofsinv = aofs.affine_inverse();
 			[[maybe_unused]] Transform2Di bofsinv = bofs.affine_inverse();
 
-			if constexpr (castA) {
+			if (p_cast_A) {
 				if (!separator.test_axis(rectangle_A->get_box_axis(aofs, aofsinv, rectangle_B, p_transform_b, invB))) {
 					return;
 				}
 			}
 
-			if constexpr (castB) {
+			if (p_cast_B) {
 				if (!separator.test_axis(rectangle_A->get_box_axis(p_transform_a, invA, rectangle_B, bofs, bofsinv))) {
 					return;
 				}
 			}
 
-			if constexpr (castA && castB) {
+			if (p_cast_A && p_cast_B) {
 				if (!separator.test_axis(rectangle_A->get_box_axis(aofs, aofsinv, rectangle_B, bofs, bofsinv))) {
 					return;
 				}
@@ -575,70 +578,21 @@ static void _collision_rectangle_rectangle(const GodotShape2D *p_a, const Transf
 /////////
 
 bool sat_2d_calculate_penetration(const GodotShape2D *p_shape_A, const Transform2Di &p_transform_A, const Vector2i &p_motion_A, const GodotShape2D *p_shape_B, const Transform2Di &p_transform_B, const Vector2i &p_motion_B, GodotCollisionSolver2D::CallbackResult p_result_callback, void *p_userdata, bool p_swap, Vector2 *sep_axis, real_t p_margin_A, real_t p_margin_B) {
-	PhysicsServer2D::ShapeType type_A = p_shape_A->get_type();
+	PS2DE::ShapeType type_A = p_shape_A->get_type();
 
-	ERR_FAIL_COND_V(type_A == PhysicsServer2D::SHAPE_WORLD_BOUNDARY, false);
-	ERR_FAIL_COND_V(type_A == PhysicsServer2D::SHAPE_SEPARATION_RAY, false);
+	ERR_FAIL_COND_V(type_A == PS2DE::SHAPE_WORLD_BOUNDARY, false);
+	ERR_FAIL_COND_V(type_A == PS2DE::SHAPE_SEPARATION_RAY, false);
 
-	PhysicsServer2D::ShapeType type_B = p_shape_B->get_type();
+	PS2DE::ShapeType type_B = p_shape_B->get_type();
 
-	ERR_FAIL_COND_V(type_B == PhysicsServer2D::SHAPE_WORLD_BOUNDARY, false);
-	ERR_FAIL_COND_V(type_B == PhysicsServer2D::SHAPE_SEPARATION_RAY, false);
+	ERR_FAIL_COND_V(type_B == PS2DE::SHAPE_WORLD_BOUNDARY, false);
+	ERR_FAIL_COND_V(type_B == PS2DE::SHAPE_SEPARATION_RAY, false);
 
 	static const CollisionFunc collision_table[2][2] = {
-		{ _collision_segment_segment<false, false, false>,
-				_collision_segment_rectangle<false, false, false> },
+		{ _collision_segment_segment,
+				_collision_segment_rectangle },
 		{ nullptr,
-				_collision_rectangle_rectangle<false, false, false> }
-	};
-
-	static const CollisionFunc collision_table_castA[2][2] = {
-		{ _collision_segment_segment<true, false, false>,
-				_collision_segment_rectangle<true, false, false> },
-		{ nullptr,
-				_collision_rectangle_rectangle<true, false, false> }
-	};
-
-	static const CollisionFunc collision_table_castB[2][2] = {
-		{ _collision_segment_segment<false, true, false>,
-				_collision_segment_rectangle<false, true, false> },
-		{ nullptr,
-				_collision_rectangle_rectangle<false, true, false> }
-	};
-
-	static const CollisionFunc collision_table_castA_castB[2][2] = {
-		{ _collision_segment_segment<true, true, false>,
-				_collision_segment_rectangle<true, true, false> },
-		{ nullptr,
-				_collision_rectangle_rectangle<true, true, false> }
-	};
-
-	static const CollisionFunc collision_table_margin[2][2] = {
-		{ _collision_segment_segment<false, false, true>,
-				_collision_segment_rectangle<false, false, true> },
-		{ nullptr,
-				_collision_rectangle_rectangle<false, false, true> }
-	};
-
-	static const CollisionFunc collision_table_castA_margin[2][2] = {
-		{ _collision_segment_segment<true, false, true>,
-				_collision_segment_rectangle<true, false, true> },
-		{ nullptr,
-				_collision_rectangle_rectangle<true, false, true> }
-	};
-
-	static const CollisionFunc collision_table_castB_margin[2][2] = {
-		{ _collision_segment_segment<false, true, true>,
-				_collision_segment_rectangle<false, true, true> },
-		{ nullptr,
-				_collision_rectangle_rectangle<false, true, true> }
-	};
-
-	static const CollisionFunc collision_table_castA_castB_margin[2][2] = {
-		{ _collision_segment_segment<true, true, true>,
-				_collision_segment_rectangle<true, true, true> },
-		{ nullptr,
-				_collision_rectangle_rectangle<true, true, true> }
+				_collision_rectangle_rectangle }
 	};
 
 	_CollectorCallback2D callback;
@@ -665,33 +619,13 @@ bool sat_2d_calculate_penetration(const GodotShape2D *p_shape_A, const Transform
 		callback.swap = !callback.swap;
 	}
 
-	CollisionFunc collision_func;
-
-	if (p_margin_A || p_margin_B) {
-		if (*motion_A == Vector2i() && *motion_B == Vector2i()) {
-			collision_func = collision_table_margin[type_A - 2][type_B - 2];
-		} else if (*motion_A != Vector2i() && *motion_B == Vector2i()) {
-			collision_func = collision_table_castA_margin[type_A - 2][type_B - 2];
-		} else if (*motion_A == Vector2i() && *motion_B != Vector2i()) {
-			collision_func = collision_table_castB_margin[type_A - 2][type_B - 2];
-		} else {
-			collision_func = collision_table_castA_castB_margin[type_A - 2][type_B - 2];
-		}
-	} else {
-		if (*motion_A == Vector2i() && *motion_B == Vector2i()) {
-			collision_func = collision_table[type_A - 2][type_B - 2];
-		} else if (*motion_A != Vector2i() && *motion_B == Vector2i()) {
-			collision_func = collision_table_castA[type_A - 2][type_B - 2];
-		} else if (*motion_A == Vector2i() && *motion_B != Vector2i()) {
-			collision_func = collision_table_castB[type_A - 2][type_B - 2];
-		} else {
-			collision_func = collision_table_castA_castB[type_A - 2][type_B - 2];
-		}
-	}
-
+	CollisionFunc collision_func = collision_table[type_A - 2][type_B - 2];
 	ERR_FAIL_NULL_V(collision_func, false);
 
-	collision_func(A, *transform_A, B, *transform_B, &callback, *motion_A, *motion_B, margin_A, margin_B);
+	const bool cast_A = *motion_A != Vector2();
+	const bool cast_B = *motion_B != Vector2();
+	const bool with_margin = p_margin_A || p_margin_B;
+	collision_func(A, *transform_A, B, *transform_B, &callback, *motion_A, *motion_B, cast_A, cast_B, with_margin, margin_A, margin_B);
 
 	return callback.collided;
 }

@@ -30,7 +30,11 @@
 
 #pragma once
 
-#include "servers/physics_2d/physics_server_2d.h"
+#include "core/math/rect2.h"
+#include "core/math/transform_2d.h"
+#include "core/templates/hash_map.h"
+#include "core/templates/rid.h"
+#include "servers/physics_2d/physics_server_2d_enums.h"
 
 class GodotShape2D;
 
@@ -61,7 +65,7 @@ public:
 	_FORCE_INLINE_ void set_self(const RID &p_self) { self = p_self; }
 	_FORCE_INLINE_ RID get_self() const { return self; }
 
-	virtual PhysicsServer2D::ShapeType get_type() const = 0;
+	virtual PS2DE::ShapeType get_type() const = 0;
 
 	_FORCE_INLINE_ Rect2i get_aabb() const { return aabb; }
 	_FORCE_INLINE_ bool is_configured() const { return configured; }
@@ -149,7 +153,7 @@ public:
 	_FORCE_INLINE_ Vector2i get_normal() const { return normal; }
 	_FORCE_INLINE_ real_t get_d() const { return d; }
 
-	virtual PhysicsServer2D::ShapeType get_type() const override { return PhysicsServer2D::SHAPE_WORLD_BOUNDARY; }
+	virtual PS2DE::ShapeType get_type() const override { return PS2DE::SHAPE_WORLD_BOUNDARY; }
 
 	virtual void project_rangev(const Vector2i &p_normal, const Transform2Di &p_transform, real_t &r_min, real_t &r_max) const override { project_range(p_normal, p_transform, r_min, r_max); }
 	virtual void get_supports(const Vector2i &p_normal, Vector2i *r_supports, int &r_amount) const override;
@@ -186,7 +190,7 @@ public:
 	_FORCE_INLINE_ real_t get_length() const { return length; }
 	_FORCE_INLINE_ bool get_slide_on_slope() const { return slide_on_slope; }
 
-	virtual PhysicsServer2D::ShapeType get_type() const override { return PhysicsServer2D::SHAPE_SEPARATION_RAY; }
+	virtual PS2DE::ShapeType get_type() const override { return PS2DE::SHAPE_SEPARATION_RAY; }
 
 	virtual bool allows_one_way_collision() const override { return false; }
 
@@ -225,7 +229,7 @@ public:
 	_FORCE_INLINE_ const Vector2i &get_b() const { return b; }
 	_FORCE_INLINE_ const Vector2i &get_normal() const { return n; }
 
-	virtual PhysicsServer2D::ShapeType get_type() const override { return PhysicsServer2D::SHAPE_SEGMENT; }
+	virtual PS2DE::ShapeType get_type() const override { return PS2DE::SHAPE_SEGMENT; }
 
 	_FORCE_INLINE_ Vector2i get_xformed_normal(const Transform2Di &p_xform) const {
 		return (p_xform.xform(b) - p_xform.xform(a)).normalized().orthogonal();
@@ -270,7 +274,7 @@ public:
 	_FORCE_INLINE_ const Vector2i &get_size() const { return size; }
 	_FORCE_INLINE_ const Vector2i &get_offset() const { return offset; }
 
-	virtual PhysicsServer2D::ShapeType get_type() const override { return PhysicsServer2D::SHAPE_RECTANGLE; }
+	virtual PS2DE::ShapeType get_type() const override { return PS2DE::SHAPE_RECTANGLE; }
 
 	virtual void project_rangev(const Vector2i &p_normal, const Transform2Di &p_transform, real_t &r_min, real_t &r_max) const override { project_range(p_normal, p_transform, r_min, r_max); }
 	virtual void get_supports(const Vector2i &p_normal, Vector2i *r_supports, int &r_amount) const override;

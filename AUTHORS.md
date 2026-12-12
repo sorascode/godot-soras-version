@@ -41,6 +41,7 @@ name is available.
     Adam Johnston (a-johnston)
     Adam Scott (adamscott)
     Adriaan de Jongh (AdriaandeJongh)
+    AegisTTN
     Æio Much (AeioMuch)
     Akosmo
     Alex Drozd (brno32)
@@ -48,6 +49,8 @@ name is available.
     Alexander Holland (AlexHolly)
     Alexander Streng (warriormaster12)
     Alexey Khoroshavin (allkhor)
+    Alfonso Grimaldo (LiveTrower)
+    Alfonso J. Ramos (theraot)
     Alfred Reinold Baudisch (alfredbaudisch)
     Alistair Leslie-Hughes (alesliehughes)
     Alket Rexhepi (alketii)
@@ -55,8 +58,9 @@ name is available.
     Alvin Wong (alvinhochun)
     Andrea Catania (AndreaCatania)
     Andreia Gaita (shana)
-    Andrés Botero (0xafbf)
+    André Buse (winston-yallow)
     Andrii Doroshenko (Xrayez)
+    Andrés Botero (0xafbf)
     Andy Maloney (asmaloney)
     Andy Moss (MillionOstrich)
     Angad Kambli (angad-k)
@@ -66,12 +70,14 @@ name is available.
     Anni Ryynänen (anniryynanen)
     Anton Yabchinskiy (a12n)
     Anutrix
+    ArchercatNEO
     Aren Villanueva (kurikaesu)
     Ariel Manzur (punto-)
     arkology
     Arman Elgudzhyan (puchik)
     Arseny Kapoulkine (zeux)
     AThousandShips
+    Aurélien Condomines (BlooRabbit)
     aXu-AP
     Bartłomiej T. Listwon (Listwon)
     Bastiaan Olij (BastiaanOlij)
@@ -98,26 +104,33 @@ name is available.
     Chris Cranford (Naros)
     Christian Kaiser (ckaiser)
     Clay John (clayjohn)
+    Colter (Goldenlion5648)
     ConteZero
     CookieBadger
+    Cyril Bissey (Cykyrios)
     Dana Olson (adolson)
     Daniel J. Ramirez (djrm)
+    Daniel Kinsman (DanielKinsman)
     Daniel Rakos (aqnuep)
     Daniel Zilberleyb (dzil123)
     Danil Alexeev (dalexeev)
     dankan1890
     Darío Banini (DarioSamo)
+    DaveTheEggman
     David Cambré (Gallilus)
     David Sichma (DavidSichma)
     David Snopek (dsnopek)
     demolke
     derammo
     Dery Almas (deralmas)
+    Dexter (DexterFstone)
+    DE YU (Delsin-Yu)
     Dharkael (lupoDharkael)
     Dirk Steinmetz (rsjtdrjgfuzkfg)
     Dmitry Koteroff (Krakean)
     Dmitry Maganov (vonagam)
     Dominik Jasiński (dreamsComeTrue)
+    Dominik Jochymek (NoNormalDev)
     Douglas Leão (DeeJayLSP)
     DualMatrix
     Edward Chan (EdwardChanCH)
@@ -138,6 +151,7 @@ name is available.
     Fabrice Cipolla (fabriceci)
     Ferenc Arn (tagcup)
     FireForge (fire-forge)
+    fishnpotatoes (sockeye-d)
     Florent Guiocheau (Flarkk)
     Florian Kothmeier (Dragoncraft89)
     follower
@@ -170,7 +184,9 @@ name is available.
     Ignacio Roldán Etcheverry (neikeq)
     Igor Kordiukiewicz (IgorKordiukiewicz)
     Ilaria Cislaghi (QbieShay)
+    Ilena Pegan (ilenawho)
     Indah Sylvia (ISylvox)
+    Iñigo Allende (InigoAllende)
     Ivan Šachov (van800)
     J08nY
     Jake Young (Duroxxigar)
@@ -201,6 +217,7 @@ name is available.
     Julian Murgia (StraToN)
     Julien Nguyen (Blackiris)
     Jummit
+    Justin Pu (aurpine)
     Justo Delgado (mrcdk)
     K. S. Ernest (iFire) Lee (fire)
     Kaleb Reid (Kaleb-Reid)
@@ -219,6 +236,7 @@ name is available.
     Lander (lander-vr)
     Lars Pettersson (larspet)
     lawnjelly
+    Leandro (Cerberus1746) Benedet Garcia (leandro-benedet-garcia)
     Leon Krause (leonkrause)
     Liz Haas (27thLiz)
     Logan Detrick (lodetrick)
@@ -250,6 +268,7 @@ name is available.
     Martin Capitanio (capnm)
     Martin Liška (marxin)
     Martin Sjursen (binbitten)
+    Marwen Azouzi (pippenpaddleopsicopolis)
     marynate
     Masoud BH (masoudbh3)
     Mateo Kuruk Miccino (kuruk-mm)
@@ -258,6 +277,7 @@ name is available.
     Matthew (skyace65)
     Matthew Murphy (mashumafi)
     Matthias Hölzl (hoelzl)
+    Mattia Zirpoli (MattiaZir)
     Max Hilbrunner (mhilbrunner)
     Meru Patel (Janglee123)
     merumelu
@@ -289,6 +309,7 @@ name is available.
     Nils André-Chang (NilsIrl)
     Nintorch
     Noah Beard (TwistedTwigleg)
+    NoctemCat
     Nông Văn Tình (nongvantinh)
     Nuno Donato (nunodonato)
     ocean (they/them) (anvilfolk)
@@ -326,6 +347,7 @@ name is available.
     Rémi Verschelde (akien-mga)
     Rhody Lugo (rraallvv)
     Ricardo Buring (rburing)
+    Ricardo Sanchez-Saez (rsanchezsaez)
     Ricardo Subtil (Ev1lbl0w)
     Robert Yevdokimov (ryevdokimov)
     Roberto F. Arroyo (robfram)
@@ -343,6 +365,7 @@ name is available.
     sersoong
     Shiqing (kawa-yoiko)
     Silc 'Tokage' Renew (TokageItLab)
+    Simon Döhl (TheDying0fLight)
     Simon Schoenenberger (detomon)
     Simon Wenner (swenner)
     Skyth (Asilkan) (blueskythlikesclouds)
@@ -354,6 +377,7 @@ name is available.
     stmSi
     Stuart Carnie (stuartcarnie)
     Swarnim Arun (minraws)
+    Synzorasize
     TC (floppyhammer)
     TechnoPorg
     tetrapod00
@@ -367,6 +391,7 @@ name is available.
     Timothé Bonhoure (ajreckof)
     Tomasz Chabora (KoBeWi)
     Travis Lange (TCROC)
+    Trevor Davenport (tdaven)
     trollodel
     Twarit Waikar (IronicallySerious)
     Umang Kalra (theoway)

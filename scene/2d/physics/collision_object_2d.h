@@ -34,7 +34,7 @@
 #include "scene/2d/node_2d.h"
 #include "scene/main/viewport.h"
 #include "scene/resources/2d/shape_2d.h"
-#include "servers/physics_2d/physics_server_2d.h"
+#include "servers/physics_2d/physics_server_2d_enums.h"
 
 class CollisionObject2D : public Node2D {
 	GDCLASS(CollisionObject2D, Node2D);
@@ -62,8 +62,8 @@ private:
 
 	DisableMode disable_mode = DISABLE_MODE_REMOVE;
 
-	PhysicsServer2D::BodyMode body_mode = PhysicsServer2D::BODY_MODE_STATIC;
-	PhysicsServer2D::ColliderType collider_type = PhysicsServer2D::COLLIDER_TYPE_SOLID;
+	PS2DE::BodyMode body_mode = PS2DE::BODY_MODE_STATIC;
+	PS2DE::ColliderType collider_type = PS2DE::COLLIDER_TYPE_SOLID;
 
 	struct ShapeData {
 		ObjectID owner_id;
@@ -112,8 +112,8 @@ protected:
 	void set_only_update_transform_changes(bool p_enable);
 	bool is_only_update_transform_changes_enabled() const;
 
-	void set_body_mode(PhysicsServer2D::BodyMode p_mode);
-	void set_collider_type(PhysicsServer2D::ColliderType p_type);
+	void set_body_mode(PS2DE::BodyMode p_mode);
+	void set_collider_type(PS2DE::ColliderType p_type);
 
 	virtual void _space_changed(const RID &p_new_space);
 
@@ -153,7 +153,7 @@ public:
 	void shape_owner_set_disabled(uint32_t p_owner, bool p_disabled);
 	bool is_shape_owner_disabled(uint32_t p_owner) const;
 
-	void shape_owner_add_shape(uint32_t p_owner, RequiredParam<Shape2D> rp_shape);
+	void shape_owner_add_shape(uint32_t p_owner, RequiredParam<Shape2D> p_shape);
 	int shape_owner_get_shape_count(uint32_t p_owner) const;
 	Ref<Shape2D> shape_owner_get_shape(uint32_t p_owner, int p_shape) const;
 	int shape_owner_get_shape_index(uint32_t p_owner, int p_shape) const;

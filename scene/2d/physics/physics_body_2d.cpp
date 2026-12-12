@@ -33,6 +33,9 @@
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
 #include "scene/main/scene_tree.h"
+#include "servers/physics_2d/direct_states/physics_direct_body_state_2d.h"
+#include "servers/physics_2d/physics_server_2d.h"
+#include "servers/physics_2d/physics_server_2d_constants.h"
 
 void PhysicsBody2D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("move_h", "amount", "collision_callback"), &PhysicsBody2D::move_h, DEFVAL(0.0f), DEFVAL(Callable()));
@@ -50,11 +53,11 @@ void PhysicsBody2D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_position_delta"), &PhysicsBody2D::get_position_delta);
 
 	ClassDB::bind_method(D_METHOD("on_ground"), &PhysicsBody2D::on_ground);
-	ClassDB::bind_method(D_METHOD("collides_at", "delta", "result", "collision_type_filter"), &PhysicsBody2D::_collides_at, DEFVAL(Variant()), DEFVAL(PhysicsServer2D::DEFAULT_COLLIDER_FILTER));
-	ClassDB::bind_method(D_METHOD("collides_at_all_outside", "delta", "result", "collision_type_filter"), &PhysicsBody2D::_collides_at_all_outside, DEFVAL(Variant()), DEFVAL(PhysicsServer2D::DEFAULT_COLLIDER_FILTER));
+	ClassDB::bind_method(D_METHOD("collides_at", "delta", "result", "collision_type_filter"), &PhysicsBody2D::_collides_at, DEFVAL(Variant()), DEFVAL(PS2DC::DEFAULT_COLLIDER_FILTER));
+	ClassDB::bind_method(D_METHOD("collides_at_all_outside", "delta", "result", "collision_type_filter"), &PhysicsBody2D::_collides_at_all_outside, DEFVAL(Variant()), DEFVAL(PS2DC::DEFAULT_COLLIDER_FILTER));
 	ClassDB::bind_method(D_METHOD("collides_at_with", "delta", "body"), &PhysicsBody2D::collides_at_with);
 	ClassDB::bind_method(D_METHOD("collides_at_with_outside", "delta", "body"), &PhysicsBody2D::collides_at_with_outside);
-	ClassDB::bind_method(D_METHOD("collides_at_all", "delta", "result", "smear", "collision_type_filter", "only_pushable"), &PhysicsBody2D::_collides_at_all, DEFVAL(Variant()), DEFVAL(false), DEFVAL(PhysicsServer2D::DEFAULT_COLLIDER_FILTER), DEFVAL(false));
+	ClassDB::bind_method(D_METHOD("collides_at_all", "delta", "result", "smear", "collision_type_filter", "only_pushable"), &PhysicsBody2D::_collides_at_all, DEFVAL(Variant()), DEFVAL(false), DEFVAL(PS2DC::DEFAULT_COLLIDER_FILTER), DEFVAL(false));
 
 	ADD_PROPERTY(PropertyInfo(Variant::VECTOR2, "position_delta", PROPERTY_HINT_LAYERS_2D_PHYSICS), "set_position_delta", "get_position_delta");
 
@@ -62,7 +65,7 @@ void PhysicsBody2D::_bind_methods() {
 	GDVIRTUAL_BIND(_move_v_exact, "amount", "collision_callback", "pusher");
 }
 
-PhysicsBody2D::PhysicsBody2D(PhysicsServer2D::BodyMode p_mode, PhysicsServer2D::ColliderType p_type) :
+PhysicsBody2D::PhysicsBody2D(PS2DE::BodyMode p_mode, PS2DE::ColliderType p_type) :
 		CollisionObject2D(PhysicsServer2D::get_singleton()->body_create(), false) {
 	set_body_mode(p_mode);
 	set_collider_type(p_type);
@@ -95,15 +98,15 @@ bool PhysicsBody2D::move_v(real_t p_amount, const Callable &p_callback) {
 bool PhysicsBody2D::test_move(const Transform2Di &p_from, const Vector2i &p_motion, const Ref<KinematicCollision2D> &r_collision, bool p_recovery_as_collision) {
 	ERR_FAIL_COND_V(!is_inside_tree(), false);
 
-	PhysicsServer2D::MotionResult *r = nullptr;
-	PhysicsServer2D::MotionResult temp_result;
+	PS2DT::MotionResult *r = nullptr;
+	PS2DT::MotionResult temp_result;
 	if (r_collision.is_valid()) {
 		r = &r_collision->result;
 	} else {
 		r = &temp_result;
 	}
 
-	PhysicsServer2D::MotionParameters parameters(p_from, p_motion);
+	PS2DT::MotionParameters parameters(p_from, p_motion);
 	parameters.recovery_as_collision = p_recovery_as_collision;
 
 	return PhysicsServer2D::get_singleton()->body_test_motion(get_rid(), parameters, r);
@@ -123,12 +126,12 @@ Vector2 PhysicsBody2D::get_position_delta() const {
 	return position_delta;
 }
 
-bool PhysicsBody2D::collides_at(const Vector2i &p_delta, PhysicsServer2D::CollisionResult *r_result, const int16_t p_collision_type_filter) {
+bool PhysicsBody2D::collides_at(const Vector2i &p_delta, PS2DT::CollisionResult *r_result, const int16_t p_collision_type_filter) {
 	return PhysicsServer2D::get_singleton()->body_collides_at(get_rid(), p_delta, r_result, p_collision_type_filter);
 }
 
 bool PhysicsBody2D::_collides_at(const Vector2i &p_delta, const Ref<PhysicsCollisionResult2D> &r_result, const int16_t p_collision_type_filter) {
-	PhysicsServer2D::CollisionResult *result_ptr = nullptr;
+	PS2DT::CollisionResult *result_ptr = nullptr;
 	if (r_result.is_valid()) {
 		result_ptr = r_result->get_result_ptr();
 	}
@@ -136,9 +139,9 @@ bool PhysicsBody2D::_collides_at(const Vector2i &p_delta, const Ref<PhysicsColli
 	return collides_at(p_delta, result_ptr, p_collision_type_filter);
 }
 
-bool PhysicsBody2D::collides_at_all_outside(const Vector2i &p_delta, PhysicsServer2D::CollisionResults *r_result, const int16_t p_collision_type_filter) {
+bool PhysicsBody2D::collides_at_all_outside(const Vector2i &p_delta, PS2DT::CollisionResults *r_result, const int16_t p_collision_type_filter) {
 	if (!r_result) {
-		r_result = new PhysicsServer2D::CollisionResults();
+		r_result = new PS2DT::CollisionResults();
 	}
 	collides_at_all(p_delta, r_result, false, p_collision_type_filter);
 	for (int i = r_result->collision_count - 1; i >= 0; --i) {
@@ -151,7 +154,7 @@ bool PhysicsBody2D::collides_at_all_outside(const Vector2i &p_delta, PhysicsServ
 }
 
 bool PhysicsBody2D::_collides_at_all_outside(const Vector2i &p_delta, const Ref<PhysicsCollisionResults2D> &r_result, const int16_t p_collision_type_filter) {
-	PhysicsServer2D::CollisionResults *result_ptr = nullptr;
+	PS2DT::CollisionResults *result_ptr = nullptr;
 	if (r_result.is_valid()) {
 		result_ptr = r_result->get_result_ptr();
 	}
@@ -167,15 +170,15 @@ bool PhysicsBody2D::collides_at_with_outside(const Vector2i &p_delta, const RID 
 	return !collides_at_with(Vector2i(0, 0), p_body) && collides_at_with(p_delta, p_body);
 }
 
-bool PhysicsBody2D::collides_at_all(const Vector2i &p_delta, PhysicsServer2D::CollisionResults *r_result, const bool p_smear, const int16_t p_collision_type_filter, const bool p_only_pushable) {
+bool PhysicsBody2D::collides_at_all(const Vector2i &p_delta, PS2DT::CollisionResults *r_result, const bool p_smear, const int16_t p_collision_type_filter, const bool p_only_pushable) {
 	if (!r_result) {
-		r_result = new PhysicsServer2D::CollisionResults();
+		r_result = new PS2DT::CollisionResults();
 	}
 	return PhysicsServer2D::get_singleton()->body_collides_at_all(get_rid(), p_delta, r_result, p_smear, p_collision_type_filter, p_only_pushable);
 }
 
 bool PhysicsBody2D::_collides_at_all(const Vector2i &p_delta, const Ref<PhysicsCollisionResults2D> &r_result, const bool p_smear, const int16_t p_collision_type_filter, const bool p_only_pushable) {
-	PhysicsServer2D::CollisionResults *result_ptr = nullptr;
+	PS2DT::CollisionResults *result_ptr = nullptr;
 	if (r_result.is_valid()) {
 		result_ptr = r_result->get_result_ptr();
 	}
@@ -184,7 +187,7 @@ bool PhysicsBody2D::_collides_at_all(const Vector2i &p_delta, const Ref<PhysicsC
 }
 
 bool PhysicsBody2D::on_ground() {
-	return collides_at(Vector2i(0, 1)) || collides_at_all_outside(Vector2i(0, 1), nullptr, PhysicsServer2D::COLLIDER_TYPE_ONE_WAY);
+	return collides_at(Vector2i(0, 1)) || collides_at_all_outside(Vector2i(0, 1), nullptr, PS2DE::COLLIDER_TYPE_ONE_WAY);
 }
 
 TypedArray<PhysicsBody2D> PhysicsBody2D::get_collision_exceptions() {
@@ -200,16 +203,16 @@ TypedArray<PhysicsBody2D> PhysicsBody2D::get_collision_exceptions() {
 	return ret;
 }
 
-void PhysicsBody2D::add_collision_exception_with(RequiredParam<Node> rp_node) {
-	EXTRACT_PARAM_OR_FAIL(p_node, rp_node);
-	PhysicsBody2D *physics_body = Object::cast_to<PhysicsBody2D>(p_node);
+void PhysicsBody2D::add_collision_exception_with(RequiredParam<Node> p_node) {
+	EXTRACT_PARAM_OR_FAIL(node, p_node);
+	PhysicsBody2D *physics_body = Object::cast_to<PhysicsBody2D>(node);
 	ERR_FAIL_NULL_MSG(physics_body, "Collision exception only works between two nodes that inherit from PhysicsBody2D.");
 	PhysicsServer2D::get_singleton()->body_add_collision_exception(get_rid(), physics_body->get_rid());
 }
 
-void PhysicsBody2D::remove_collision_exception_with(RequiredParam<Node> rp_node) {
-	EXTRACT_PARAM_OR_FAIL(p_node, rp_node);
-	PhysicsBody2D *physics_body = Object::cast_to<PhysicsBody2D>(p_node);
+void PhysicsBody2D::remove_collision_exception_with(RequiredParam<Node> p_node) {
+	EXTRACT_PARAM_OR_FAIL(node, p_node);
+	PhysicsBody2D *physics_body = Object::cast_to<PhysicsBody2D>(node);
 	ERR_FAIL_NULL_MSG(physics_body, "Collision exception only works between two nodes that inherit from PhysicsBody2D.");
 	PhysicsServer2D::get_singleton()->body_remove_collision_exception(get_rid(), physics_body->get_rid());
 }

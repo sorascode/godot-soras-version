@@ -810,6 +810,17 @@ void RendererCanvasRenderRD::canvas_render_items(RID p_to_render_target, Item *p
 				state.light_uniforms[index].flags |= LIGHT_FLAGS_HAS_SHADOW;
 			}
 
+			if (state.occluder_fbs[0].is_valid()) {
+				state.light_uniforms[index].occluder_texture_index = clight->occluder_details.texture_index;
+				state.light_uniforms[index].occluder_scale_x = clight->occluder_details.texture_scale[0];
+				state.light_uniforms[index].occluder_scale_y = clight->occluder_details.texture_scale[1];
+			} else {
+				state.light_uniforms[index].occluder_texture_index = 0;
+				state.light_uniforms[index].occluder_scale_x = 1.0;
+				state.light_uniforms[index].occluder_scale_y = 1.0;
+			}
+			state.light_uniforms[index].occluder_max_size = state.OCCLUDER_TEXTURE_SIZE;
+
 			state.light_uniforms[index].width = l->width; //0..1 here
 			state.light_uniforms[index].depth = l->depth;
 			state.light_uniforms[index].pad0 = 0;
@@ -899,10 +910,16 @@ void RendererCanvasRenderRD::canvas_render_items(RID p_to_render_target, Item *p
 				state.light_uniforms[index].atlas_rect[3] = 0;
 			}
 
-			state.light_uniforms[index].occluder_texture_index = clight->occluder_details.texture_index;
-			state.light_uniforms[index].occluder_scale_x = clight->occluder_details.texture_scale[0];
-			state.light_uniforms[index].occluder_scale_y = clight->occluder_details.texture_scale[1];
-			state.light_uniforms[index].occluder_max_size = state.occluder_texture_size;
+			if (state.occluder_fbs[0].is_valid()) {
+				state.light_uniforms[index].occluder_texture_index = clight->occluder_details.texture_index;
+				state.light_uniforms[index].occluder_scale_x = clight->occluder_details.texture_scale[0];
+				state.light_uniforms[index].occluder_scale_y = clight->occluder_details.texture_scale[1];
+			} else {
+				state.light_uniforms[index].occluder_texture_index = 0;
+				state.light_uniforms[index].occluder_scale_x = 1.0;
+				state.light_uniforms[index].occluder_scale_y = 1.0;
+			}
+			state.light_uniforms[index].occluder_max_size = state.OCCLUDER_TEXTURE_SIZE;
 
 			state.light_uniforms[index].width = l->width;
 			state.light_uniforms[index].depth = l->depth;
@@ -1265,8 +1282,8 @@ void RendererCanvasRenderRD::_update_occluder_atlas() {
 
 		RD::TextureFormat tf;
 		tf.texture_type = RD::TEXTURE_TYPE_2D_ARRAY;
-		tf.width = state.occluder_texture_size;
-		tf.height = state.occluder_texture_size;
+		tf.width = state.OCCLUDER_TEXTURE_SIZE;
+		tf.height = state.OCCLUDER_TEXTURE_SIZE;
 		tf.array_layers = state.MAX_LIGHTS_LIMIT;
 		tf.usage_bits = RD::TEXTURE_USAGE_COLOR_ATTACHMENT_BIT | RD::TEXTURE_USAGE_SAMPLING_BIT;
 		tf.format = RD::DATA_FORMAT_R32_SFLOAT;
@@ -1506,8 +1523,8 @@ void RendererCanvasRenderRD::light_update_occluders(RID p_rid, int p_shadow_inde
 
 	cl->occluder_details.texture_index = p_shadow_index;
 	Vector2i size = texture_storage->texture_2d_get_size(cl->texture);
-	cl->occluder_details.texture_scale[0] = (float)size.width / (float)state.occluder_texture_size;
-	cl->occluder_details.texture_scale[1] = (float)size.height / (float)state.occluder_texture_size;
+	cl->occluder_details.texture_scale[0] = (float)size.width / (float)state.OCCLUDER_TEXTURE_SIZE;
+	cl->occluder_details.texture_scale[1] = (float)size.height / (float)state.OCCLUDER_TEXTURE_SIZE;
 
 	Vector<Color> cc;
 	cc.push_back(Color(1.0, 1.0, 1.0, 1.0));
@@ -2470,8 +2487,15 @@ RendererCanvasRenderRD::RendererCanvasRenderRD() {
 		tf.usage_bits = RD::TEXTURE_USAGE_SAMPLING_BIT;
 		tf.format = RD::DATA_FORMAT_R32_SFLOAT;
 
+		RD::TextureFormat tf_a;
+		tf_a.texture_type = RD::TEXTURE_TYPE_2D_ARRAY;
+		tf_a.width = 4;
+		tf_a.height = 4;
+		tf_a.usage_bits = RD::TEXTURE_USAGE_SAMPLING_BIT;
+		tf_a.format = RD::DATA_FORMAT_R32_SFLOAT;
+
 		state.shadow_texture = RD::get_singleton()->texture_create(tf, RD::TextureView());
-		state.occluder_texture = RD::get_singleton()->texture_create(tf, RD::TextureView());
+		state.occluder_texture = RD::get_singleton()->texture_create(tf_a, RD::TextureView());
 	}
 
 	{
@@ -3548,7 +3572,7 @@ void RendererCanvasRenderRD::_canvas_texture_invalidation_callback(bool p_delete
 	}
 }
 
-void RendererCanvasRenderRD::_render_batch(RD::DrawListID p_draw_list, CanvasShaderData *p_shader_data, RenderingDevice::FramebufferFormatID p_framebuffer_format, Light *p_lights, Batch const *p_batch, RenderingServerTypes::RenderInfo *r_render_info) {
+void RendererCanvasRenderRD::_render_batch(RD::DrawListID p_draw_list, CanvasShaderData *p_shader_data, RenderingDevice::FramebufferFormatID p_framebuffer_format, Light *p_lights, const Batch *p_batch, RenderingServerTypes::RenderInfo *r_render_info) {
 	{
 		RendererRD::TextureStorage *ts = RendererRD::TextureStorage::get_singleton();
 
@@ -3977,7 +4001,10 @@ RendererCanvasRenderRD::~RendererCanvasRenderRD() {
 
 	state.instance_buffers.uninit();
 
-	// Disable the callback, as we're tearing everything down
+	// Disable the callback for all canvas textures, as we're tearing everything down
+	for (const KeyValue<RID, TightLocalVector<RID>> &E : canvas_texture_to_uniform_set) {
+		texture_storage->canvas_texture_set_invalidation_callback(E.key, nullptr, nullptr);
+	}
 	texture_storage->canvas_texture_set_invalidation_callback(default_canvas_texture, nullptr, nullptr);
 	texture_storage->canvas_texture_free(default_canvas_texture);
 	//pipelines don't need freeing, they are all gone after shaders are gone

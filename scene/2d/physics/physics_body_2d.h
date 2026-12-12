@@ -32,14 +32,16 @@
 
 #include "scene/2d/physics/collision_object_2d.h"
 #include "scene/2d/physics/kinematic_collision_2d.h"
-#include "servers/physics_2d/physics_server_2d.h"
+#include "servers/physics_2d/physics_server_2d_constants.h"
+#include "servers/physics_2d/queries/physics_collision_result_2d.h"
+#include "servers/physics_2d/queries/physics_collision_results_2d.h"
 
 class PhysicsBody2D : public CollisionObject2D {
 	GDCLASS(PhysicsBody2D, CollisionObject2D);
 
 protected:
 	static void _bind_methods();
-	PhysicsBody2D(PhysicsServer2D::BodyMode p_mode, PhysicsServer2D::ColliderType p_type);
+	PhysicsBody2D(PS2DE::BodyMode p_mode, PS2DE::ColliderType p_type);
 	Vector2 position_delta;
 
 public:
@@ -65,25 +67,25 @@ public:
 	bool test_move(const Transform2Di &p_from, const Vector2i &p_motion, const Ref<KinematicCollision2D> &r_collision = Ref<KinematicCollision2D>(), bool p_recovery_as_collision = false);
 	Vector2i get_gravity() const;
 
-	bool collides_at(const Vector2i &p_delta, PhysicsServer2D::CollisionResult *p_result = nullptr, const int16_t p_collision_type_filter = PhysicsServer2D::DEFAULT_COLLIDER_FILTER);
-	virtual bool _collides_at(const Vector2i &p_delta, const Ref<PhysicsCollisionResult2D> &r_result = Ref<PhysicsCollisionResult2D>(), const int16_t p_collision_type_filter = PhysicsServer2D::DEFAULT_COLLIDER_FILTER);
+	bool collides_at(const Vector2i &p_delta, PS2DT::CollisionResult *p_result = nullptr, const int16_t p_collision_type_filter = PS2DC::DEFAULT_COLLIDER_FILTER);
+	virtual bool _collides_at(const Vector2i &p_delta, const Ref<PhysicsCollisionResult2D> &r_result = Ref<PhysicsCollisionResult2D>(), const int16_t p_collision_type_filter = PS2DC::DEFAULT_COLLIDER_FILTER);
 
-	bool collides_at_all_outside(const Vector2i &p_delta, PhysicsServer2D::CollisionResults *p_result, const int16_t p_collision_type_filter = PhysicsServer2D::DEFAULT_COLLIDER_FILTER);
-	bool _collides_at_all_outside(const Vector2i &p_delta, const Ref<PhysicsCollisionResults2D> &r_result = Ref<PhysicsCollisionResults2D>(), const int16_t p_collision_type_filter = PhysicsServer2D::DEFAULT_COLLIDER_FILTER);
+	bool collides_at_all_outside(const Vector2i &p_delta, PS2DT::CollisionResults *p_result, const int16_t p_collision_type_filter = PS2DC::DEFAULT_COLLIDER_FILTER);
+	bool _collides_at_all_outside(const Vector2i &p_delta, const Ref<PhysicsCollisionResults2D> &r_result = Ref<PhysicsCollisionResults2D>(), const int16_t p_collision_type_filter = PS2DC::DEFAULT_COLLIDER_FILTER);
 
 	bool collides_at_with(const Vector2i &p_delta, const RID &p_body);
 
 	bool collides_at_with_outside(const Vector2i &p_delta, const RID &p_body);
 
-	bool collides_at_all(const Vector2i &p_delta, PhysicsServer2D::CollisionResults *p_result, const bool p_smear = false, const int16_t p_collision_type_filter = PhysicsServer2D::DEFAULT_COLLIDER_FILTER, const bool p_only_pushable = false);
+	bool collides_at_all(const Vector2i &p_delta, PS2DT::CollisionResults *p_result, const bool p_smear = false, const int16_t p_collision_type_filter = PS2DC::DEFAULT_COLLIDER_FILTER, const bool p_only_pushable = false);
 
-	bool _collides_at_all(const Vector2i &p_delta, const Ref<PhysicsCollisionResults2D> &r_result = Ref<PhysicsCollisionResults2D>(), const bool p_smear = false, const int16_t p_collision_type_filter = PhysicsServer2D::DEFAULT_COLLIDER_FILTER, const bool p_only_pushable = false);
+	bool _collides_at_all(const Vector2i &p_delta, const Ref<PhysicsCollisionResults2D> &r_result = Ref<PhysicsCollisionResults2D>(), const bool p_smear = false, const int16_t p_collision_type_filter = PS2DC::DEFAULT_COLLIDER_FILTER, const bool p_only_pushable = false);
 
 	virtual bool on_ground();
 
 	TypedArray<PhysicsBody2D> get_collision_exceptions();
-	void add_collision_exception_with(RequiredParam<Node> rp_node); //must be physicsbody
-	void remove_collision_exception_with(RequiredParam<Node> rp_node);
+	void add_collision_exception_with(RequiredParam<Node> p_node); //must be physicsbody
+	void remove_collision_exception_with(RequiredParam<Node> p_node);
 
 	bool _move_h_exact(int32_t p_amount, const Callable &p_callback = Callable(), const RID &p_pusher = RID());
 	bool _move_v_exact(int32_t p_amount, const Callable &p_callback = Callable(), const RID &p_pusher = RID());

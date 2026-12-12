@@ -463,246 +463,246 @@ typedef List<TPPLPolyI> TPPLPolyIList;
 #endif
 
 class TPPLPartitionI {
-protected:
-	struct PartitionVertex {
-		bool isActive;
-		bool isConvex;
-		bool isEar;
+  protected:
+  struct PartitionVertex {
+    bool isActive;
+    bool isConvex;
+    bool isEar;
 
-		TPPLPointI p;
-		tppl_float angle;
-		PartitionVertex *previous;
-		PartitionVertex *next;
+    TPPLPointI p;
+    tppl_float angle;
+    PartitionVertex *previous;
+    PartitionVertex *next;
 
-		PartitionVertex();
-	};
+    PartitionVertex();
+  };
 
-	struct MonotoneVertex {
-		TPPLPointI p;
-		long previous;
-		long next;
-	};
+  struct MonotoneVertex {
+    TPPLPointI p;
+    long previous;
+    long next;
+  };
 
-	class VertexSorter {
-		MonotoneVertex *vertices;
-
-	public:
-		VertexSorter(MonotoneVertex *v) :
-				vertices(v) {}
-		bool operator()(long index1, long index2);
-	};
-
-	struct Diagonal {
-		long index1;
-		long index2;
-	};
-
-#ifdef TPPL_ALLOCATOR
-	typedef List<Diagonal, TPPL_ALLOCATOR(Diagonal)> DiagonalList;
-#else
-	typedef List<Diagonal> DiagonalList;
-#endif
-
-	// Dynamic programming state for minimum-weight triangulation.
-	struct DPState {
-		bool visible;
-		tppl_float weight;
-		long bestvertex;
-	};
-
-	// Dynamic programming state for convex partitioning.
-	struct DPState2 {
-		bool visible;
-		long weight;
-		DiagonalList pairs;
-	};
-
-	// Edge that intersects the scanline.
-	struct ScanLineEdge {
-		mutable long index;
-		TPPLPointI p1;
-		TPPLPointI p2;
-
-		// Determines if the edge is to the left of another edge.
-		bool operator<(const ScanLineEdge &other) const;
-
-		bool IsConvex(const TPPLPointI &p1, const TPPLPointI &p2, const TPPLPointI &p3) const;
-	};
-
-	// Standard helper functions.
-	bool IsConvex(TPPLPointI &p1, TPPLPointI &p2, TPPLPointI &p3);
-	bool IsReflex(TPPLPointI &p1, TPPLPointI &p2, TPPLPointI &p3);
-	bool IsInside(TPPLPointI &p1, TPPLPointI &p2, TPPLPointI &p3, TPPLPointI &p);
-
-	bool InCone(TPPLPointI &p1, TPPLPointI &p2, TPPLPointI &p3, TPPLPointI &p);
-	bool InCone(PartitionVertex *v, TPPLPointI &p);
-
-	int Intersects(TPPLPointI &p11, TPPLPointI &p12, TPPLPointI &p21, TPPLPointI &p22);
-
-	TPPLPointI Normalize(const TPPLPointI &p);
-	tppl_float Distance(const TPPLPointI &p1, const TPPLPointI &p2);
-
-	// Helper functions for Triangulate_EC.
-	void UpdateVertexReflexity(PartitionVertex *v);
-	void UpdateVertex(PartitionVertex *v, PartitionVertex *vertices, long numvertices);
-
-	// Helper functions for ConvexPartition_OPT.
-	void UpdateState(long a, long b, long w, long i, long j, DPState2 **dpstates);
-	void TypeA(long i, long j, long k, PartitionVertex *vertices, DPState2 **dpstates);
-	void TypeB(long i, long j, long k, PartitionVertex *vertices, DPState2 **dpstates);
-
-	// Helper functions for MonotonePartition.
-	bool Below(TPPLPointI &p1, TPPLPointI &p2);
-	void AddDiagonal(MonotoneVertex *vertices, long *numvertices, long index1, long index2,
-					 TPPLVertexType *vertextypes, RBSet<ScanLineEdge>::Element **edgeTreeIterators,
-					 RBSet<ScanLineEdge> *edgeTree, long *helpers);
-
-	// Triangulates a monotone polygon, used in Triangulate_MONO.
-	int TriangulateMonotone(TPPLPolyI *inPoly, TPPLPolyIList *triangles);
+  class VertexSorter {
+    MonotoneVertex *vertices;
 
 public:
-	// Simple heuristic procedure for removing holes from a list of polygons.
-	// It works by creating a diagonal from the right-most hole vertex
-	// to some other visible vertex.
-	// Time complexity: O(h*(n^2)), h is the # of holes, n is the # of vertices.
-	// Space complexity: O(n)
-	// params:
-	//    inpolys:
-	//       A list of polygons that can contain holes.
-	//       Vertices of all non-hole polys have to be in counter-clockwise order.
-	//       Vertices of all hole polys have to be in clockwise order.
-	//    outpolys:
-	//       A list of polygons without holes.
-	// Returns 1 on success, 0 on failure.
-	int RemoveHoles(TPPLPolyIList *inpolys, TPPLPolyIList *outpolys);
+    VertexSorter(MonotoneVertex *v) :
+            vertices(v) {}
+    bool operator()(long index1, long index2);
+  };
 
-	// Triangulates a polygon by ear clipping.
-	// Time complexity: O(n^2), n is the number of vertices.
-	// Space complexity: O(n)
-	// params:
-	//    poly:
-	//       An input polygon to be triangulated.
-	//       Vertices have to be in counter-clockwise order.
-	//    triangles:
-	//       A list of triangles (result).
-	// Returns 1 on success, 0 on failure.
-	int Triangulate_EC(TPPLPolyI *poly, TPPLPolyIList *triangles);
+  struct Diagonal {
+    long index1;
+    long index2;
+  };
 
-	// Triangulates a list of polygons that may contain holes by ear clipping
-	// algorithm. It first calls RemoveHoles to get rid of the holes, and then
-	// calls Triangulate_EC for each resulting polygon.
-	// Time complexity: O(h*(n^2)), h is the # of holes, n is the # of vertices.
-	// Space complexity: O(n)
-	// params:
-	//    inpolys:
-	//       A list of polygons to be triangulated (can contain holes).
-	//       Vertices of all non-hole polys have to be in counter-clockwise order.
-	//       Vertices of all hole polys have to be in clockwise order.
-	//    triangles:
-	//       A list of triangles (result).
-	// Returns 1 on success, 0 on failure.
-	int Triangulate_EC(TPPLPolyIList *inpolys, TPPLPolyIList *triangles);
+#ifdef TPPL_ALLOCATOR
+  typedef List<Diagonal, TPPL_ALLOCATOR(Diagonal)> DiagonalList;
+#else
+  typedef List<Diagonal> DiagonalList;
+#endif
 
-	// Creates an optimal polygon triangulation in terms of minimal edge length.
-	// Time complexity: O(n^3), n is the number of vertices
-	// Space complexity: O(n^2)
-	// params:
-	//    poly:
-	//       An input polygon to be triangulated.
-	//       Vertices have to be in counter-clockwise order.
-	//    triangles:
-	//       A list of triangles (result).
-	// Returns 1 on success, 0 on failure.
-	int Triangulate_OPT(TPPLPolyI *poly, TPPLPolyIList *triangles);
+  // Dynamic programming state for minimum-weight triangulation.
+  struct DPState {
+    bool visible;
+    tppl_float weight;
+    long bestvertex;
+  };
 
-	// Triangulates a polygon by first partitioning it into monotone polygons.
-	// Time complexity: O(n*log(n)), n is the number of vertices.
-	// Space complexity: O(n)
-	// params:
-	//    poly:
-	//       An input polygon to be triangulated.
-	//       Vertices have to be in counter-clockwise order.
-	//    triangles:
-	//       A list of triangles (result).
-	// Returns 1 on success, 0 on failure.
-	int Triangulate_MONO(TPPLPolyI *poly, TPPLPolyIList *triangles);
+  // Dynamic programming state for convex partitioning.
+  struct DPState2 {
+    bool visible;
+    long weight;
+    DiagonalList pairs;
+  };
 
-	// Triangulates a list of polygons by first
-	// partitioning them into monotone polygons.
-	// Time complexity: O(n*log(n)), n is the number of vertices.
-	// Space complexity: O(n)
-	// params:
-	//    inpolys:
-	//       A list of polygons to be triangulated (can contain holes).
-	//       Vertices of all non-hole polys have to be in counter-clockwise order.
-	//       Vertices of all hole polys have to be in clockwise order.
-	//    triangles:
-	//       A list of triangles (result).
-	// Returns 1 on success, 0 on failure.
-	int Triangulate_MONO(TPPLPolyIList *inpolys, TPPLPolyIList *triangles);
+  // Edge that intersects the scanline.
+  struct ScanLineEdge {
+    mutable long index;
+    TPPLPointI p1;
+    TPPLPointI p2;
 
-	// Creates a monotone partition of a list of polygons that
-	// can contain holes. Triangulates a set of polygons by
-	// first partitioning them into monotone polygons.
-	// Time complexity: O(n*log(n)), n is the number of vertices.
-	// Space complexity: O(n)
-	// params:
-	//    inpolys:
-	//       A list of polygons to be triangulated (can contain holes).
-	//       Vertices of all non-hole polys have to be in counter-clockwise order.
-	//       Vertices of all hole polys have to be in clockwise order.
-	//    monotonePolys:
-	//       A list of monotone polygons (result).
-	// Returns 1 on success, 0 on failure.
-	int MonotonePartition(TPPLPolyIList *inpolys, TPPLPolyIList *monotonePolys);
+    // Determines if the edge is to the left of another edge.
+    bool operator<(const ScanLineEdge &other) const;
 
-	// Partitions a polygon into convex polygons by using the
-	// Hertel-Mehlhorn algorithm. The algorithm gives at most four times
-	// the number of parts as the optimal algorithm, however, in practice
-	// it works much better than that and often gives optimal partition.
-	// It uses triangulation obtained by ear clipping as intermediate result.
-	// Time complexity O(n^2), n is the number of vertices.
-	// Space complexity: O(n)
-	// params:
-	//    poly:
-	//       An input polygon to be partitioned.
-	//       Vertices have to be in counter-clockwise order.
-	//    parts:
-	//       Resulting list of convex polygons.
-	// Returns 1 on success, 0 on failure.
-	int ConvexPartition_HM(TPPLPolyI *poly, TPPLPolyIList *parts);
+    bool IsConvex(const TPPLPointI &p1, const TPPLPointI &p2, const TPPLPointI &p3) const;
+  };
 
-	// Partitions a list of polygons into convex parts by using the
-	// Hertel-Mehlhorn algorithm. The algorithm gives at most four times
-	// the number of parts as the optimal algorithm, however, in practice
-	// it works much better than that and often gives optimal partition.
-	// It uses triangulation obtained by ear clipping as intermediate result.
-	// Time complexity O(n^2), n is the number of vertices.
-	// Space complexity: O(n)
-	// params:
-	//    inpolys:
-	//       An input list of polygons to be partitioned. Vertices of
-	//       all non-hole polys have to be in counter-clockwise order.
-	//       Vertices of all hole polys have to be in clockwise order.
-	//    parts:
-	//       Resulting list of convex polygons.
-	// Returns 1 on success, 0 on failure.
-	int ConvexPartition_HM(TPPLPolyIList *inpolys, TPPLPolyIList *parts);
+  // Standard helper functions.
+  bool IsConvex(TPPLPointI &p1, TPPLPointI &p2, TPPLPointI &p3);
+  bool IsReflex(TPPLPointI &p1, TPPLPointI &p2, TPPLPointI &p3);
+  bool IsInside(TPPLPointI &p1, TPPLPointI &p2, TPPLPointI &p3, TPPLPointI &p);
 
-	// Optimal convex partitioning (in terms of number of resulting
-	// convex polygons) using the Keil-Snoeyink algorithm.
-	// For reference, see M. Keil, J. Snoeyink, "On the time bound for
-	// convex decomposition of simple polygons", 1998.
-	// Time complexity O(n^3), n is the number of vertices.
-	// Space complexity: O(n^3)
-	// params:
-	//    poly:
-	//       An input polygon to be partitioned.
-	//       Vertices have to be in counter-clockwise order.
-	//    parts:
-	//       Resulting list of convex polygons.
-	// Returns 1 on success, 0 on failure.
-	int ConvexPartition_OPT(TPPLPolyI *poly, TPPLPolyIList *parts);
+  bool InCone(TPPLPointI &p1, TPPLPointI &p2, TPPLPointI &p3, TPPLPointI &p);
+  bool InCone(PartitionVertex *v, TPPLPointI &p);
+
+  int Intersects(TPPLPointI &p11, TPPLPointI &p12, TPPLPointI &p21, TPPLPointI &p22);
+
+  TPPLPointI Normalize(const TPPLPointI &p);
+  tppl_float Distance(const TPPLPointI &p1, const TPPLPointI &p2);
+
+  // Helper functions for Triangulate_EC.
+  void UpdateVertexReflexity(PartitionVertex *v);
+  void UpdateVertex(PartitionVertex *v, PartitionVertex *vertices, long numvertices);
+
+  // Helper functions for ConvexPartition_OPT.
+  void UpdateState(long a, long b, long w, long i, long j, DPState2 **dpstates);
+  void TypeA(long i, long j, long k, PartitionVertex *vertices, DPState2 **dpstates);
+  void TypeB(long i, long j, long k, PartitionVertex *vertices, DPState2 **dpstates);
+
+  // Helper functions for MonotonePartition.
+  bool Below(TPPLPointI &p1, TPPLPointI &p2);
+  void AddDiagonal(MonotoneVertex *vertices, long *numvertices, long index1, long index2,
+	  TPPLVertexType *vertextypes, RBSet<ScanLineEdge>::Element **edgeTreeIterators,
+	  RBSet<ScanLineEdge> *edgeTree, long *helpers);
+
+  // Triangulates a monotone polygon, used in Triangulate_MONO.
+  int TriangulateMonotone(TPPLPolyI *inPoly, TPPLPolyIList *triangles);
+
+  public:
+  // Simple heuristic procedure for removing holes from a list of polygons.
+  // It works by creating a diagonal from the right-most hole vertex
+  // to some other visible vertex.
+  // Time complexity: O(h*(n^2)), h is the # of holes, n is the # of vertices.
+  // Space complexity: O(n)
+  // params:
+  //    inpolys:
+  //       A list of polygons that can contain holes.
+  //       Vertices of all non-hole polys have to be in counter-clockwise order.
+  //       Vertices of all hole polys have to be in clockwise order.
+  //    outpolys:
+  //       A list of polygons without holes.
+  // Returns 1 on success, 0 on failure.
+  int RemoveHoles(TPPLPolyIList *inpolys, TPPLPolyIList *outpolys);
+
+  // Triangulates a polygon by ear clipping.
+  // Time complexity: O(n^2), n is the number of vertices.
+  // Space complexity: O(n)
+  // params:
+  //    poly:
+  //       An input polygon to be triangulated.
+  //       Vertices have to be in counter-clockwise order.
+  //    triangles:
+  //       A list of triangles (result).
+  // Returns 1 on success, 0 on failure.
+  int Triangulate_EC(TPPLPolyI *poly, TPPLPolyIList *triangles);
+
+  // Triangulates a list of polygons that may contain holes by ear clipping
+  // algorithm. It first calls RemoveHoles to get rid of the holes, and then
+  // calls Triangulate_EC for each resulting polygon.
+  // Time complexity: O(h*(n^2)), h is the # of holes, n is the # of vertices.
+  // Space complexity: O(n)
+  // params:
+  //    inpolys:
+  //       A list of polygons to be triangulated (can contain holes).
+  //       Vertices of all non-hole polys have to be in counter-clockwise order.
+  //       Vertices of all hole polys have to be in clockwise order.
+  //    triangles:
+  //       A list of triangles (result).
+  // Returns 1 on success, 0 on failure.
+  int Triangulate_EC(TPPLPolyIList *inpolys, TPPLPolyIList *triangles);
+
+  // Creates an optimal polygon triangulation in terms of minimal edge length.
+  // Time complexity: O(n^3), n is the number of vertices
+  // Space complexity: O(n^2)
+  // params:
+  //    poly:
+  //       An input polygon to be triangulated.
+  //       Vertices have to be in counter-clockwise order.
+  //    triangles:
+  //       A list of triangles (result).
+  // Returns 1 on success, 0 on failure.
+  int Triangulate_OPT(TPPLPolyI *poly, TPPLPolyIList *triangles);
+
+  // Triangulates a polygon by first partitioning it into monotone polygons.
+  // Time complexity: O(n*log(n)), n is the number of vertices.
+  // Space complexity: O(n)
+  // params:
+  //    poly:
+  //       An input polygon to be triangulated.
+  //       Vertices have to be in counter-clockwise order.
+  //    triangles:
+  //       A list of triangles (result).
+  // Returns 1 on success, 0 on failure.
+  int Triangulate_MONO(TPPLPolyI *poly, TPPLPolyIList *triangles);
+
+  // Triangulates a list of polygons by first
+  // partitioning them into monotone polygons.
+  // Time complexity: O(n*log(n)), n is the number of vertices.
+  // Space complexity: O(n)
+  // params:
+  //    inpolys:
+  //       A list of polygons to be triangulated (can contain holes).
+  //       Vertices of all non-hole polys have to be in counter-clockwise order.
+  //       Vertices of all hole polys have to be in clockwise order.
+  //    triangles:
+  //       A list of triangles (result).
+  // Returns 1 on success, 0 on failure.
+  int Triangulate_MONO(TPPLPolyIList *inpolys, TPPLPolyIList *triangles);
+
+  // Creates a monotone partition of a list of polygons that
+  // can contain holes. Triangulates a set of polygons by
+  // first partitioning them into monotone polygons.
+  // Time complexity: O(n*log(n)), n is the number of vertices.
+  // Space complexity: O(n)
+  // params:
+  //    inpolys:
+  //       A list of polygons to be triangulated (can contain holes).
+  //       Vertices of all non-hole polys have to be in counter-clockwise order.
+  //       Vertices of all hole polys have to be in clockwise order.
+  //    monotonePolys:
+  //       A list of monotone polygons (result).
+  // Returns 1 on success, 0 on failure.
+  int MonotonePartition(TPPLPolyIList *inpolys, TPPLPolyIList *monotonePolys);
+
+  // Partitions a polygon into convex polygons by using the
+  // Hertel-Mehlhorn algorithm. The algorithm gives at most four times
+  // the number of parts as the optimal algorithm, however, in practice
+  // it works much better than that and often gives optimal partition.
+  // It uses triangulation obtained by ear clipping as intermediate result.
+  // Time complexity O(n^2), n is the number of vertices.
+  // Space complexity: O(n)
+  // params:
+  //    poly:
+  //       An input polygon to be partitioned.
+  //       Vertices have to be in counter-clockwise order.
+  //    parts:
+  //       Resulting list of convex polygons.
+  // Returns 1 on success, 0 on failure.
+  int ConvexPartition_HM(TPPLPolyI *poly, TPPLPolyIList *parts);
+
+  // Partitions a list of polygons into convex parts by using the
+  // Hertel-Mehlhorn algorithm. The algorithm gives at most four times
+  // the number of parts as the optimal algorithm, however, in practice
+  // it works much better than that and often gives optimal partition.
+  // It uses triangulation obtained by ear clipping as intermediate result.
+  // Time complexity O(n^2), n is the number of vertices.
+  // Space complexity: O(n)
+  // params:
+  //    inpolys:
+  //       An input list of polygons to be partitioned. Vertices of
+  //       all non-hole polys have to be in counter-clockwise order.
+  //       Vertices of all hole polys have to be in clockwise order.
+  //    parts:
+  //       Resulting list of convex polygons.
+  // Returns 1 on success, 0 on failure.
+  int ConvexPartition_HM(TPPLPolyIList *inpolys, TPPLPolyIList *parts);
+
+  // Optimal convex partitioning (in terms of number of resulting
+  // convex polygons) using the Keil-Snoeyink algorithm.
+  // For reference, see M. Keil, J. Snoeyink, "On the time bound for
+  // convex decomposition of simple polygons", 1998.
+  // Time complexity O(n^3), n is the number of vertices.
+  // Space complexity: O(n^3)
+  // params:
+  //    poly:
+  //       An input polygon to be partitioned.
+  //       Vertices have to be in counter-clockwise order.
+  //    parts:
+  //       Resulting list of convex polygons.
+  // Returns 1 on success, 0 on failure.
+  int ConvexPartition_OPT(TPPLPolyI *poly, TPPLPolyIList *parts);
 };
 
 #endif

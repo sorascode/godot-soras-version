@@ -32,6 +32,7 @@
 
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
+#include "servers/physics_2d/physics_server_2d.h"
 
 void SimulatedBody2D::_bind_methods() {
 	GDVIRTUAL_BIND(_is_riding_solid, "solid");
@@ -47,13 +48,13 @@ void SimulatedBody2D::_bind_methods() {
 }
 
 SimulatedBody2D::SimulatedBody2D() :
-		PhysicsBody2D(PhysicsServer2D::BODY_MODE_KINEMATIC, PhysicsServer2D::COLLIDER_TYPE_SIMULATED) {
+		PhysicsBody2D(PS2DE::BODY_MODE_KINEMATIC, PS2DE::COLLIDER_TYPE_SIMULATED) {
 	PhysicsServer2D::get_singleton()->body_set_is_riding_solid(get_rid(), callable_mp(this, &SimulatedBody2D::_is_riding_solid));
 	PhysicsServer2D::get_singleton()->body_set_is_riding_one_way(get_rid(), callable_mp(this, &SimulatedBody2D::_is_riding_one_way));
 }
 
 bool SimulatedBody2D::on_ground() {
-	return collides_at(Vector2i(0, 1)) || (!ignores_one_way && collides_at_all_outside(Vector2i(0, 1), nullptr, PhysicsServer2D::COLLIDER_TYPE_ONE_WAY));
+	return collides_at(Vector2i(0, 1)) || (!ignores_one_way && collides_at_all_outside(Vector2i(0, 1), nullptr, PS2DE::COLLIDER_TYPE_ONE_WAY));
 }
 
 void SimulatedBody2D::set_ignores_one_way(bool p_enable) {

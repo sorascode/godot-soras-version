@@ -36,12 +36,7 @@ TEST_FORCE_LINK(test_triangle2)
 
 #ifdef MODULE_NAVIGATION_2D_ENABLED
 
-<<<<<<<< HEAD:tests/servers/test_triangle2.h
 #include "modules/navigation_2d/triangle2.h"
-========
-#include "servers/physics_2d/physics_server_2d.h"
-#include "servers/rendering/rendering_server.h"
->>>>>>>> 4.6-stable:scene/resources/2d/circle_shape_2d.cpp
 
 namespace TestTriangle2 {
 

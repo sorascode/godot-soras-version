@@ -36,11 +36,12 @@
 #include "scene/2d/physics/collision_object_2d.h"
 #include "scene/main/scene_tree.h"
 #include "scene/resources/world_2d.h"
+#include "servers/physics_2d/direct_states/physics_direct_space_state_2d.h"
 #include "servers/physics_2d/physics_server_2d.h"
 
 void ShapeCast2D::set_target_position(const Vector2 &p_point) {
 	target_position = p_point;
-	if (is_inside_tree() && (Engine::get_singleton()->is_editor_hint() || get_tree()->is_debugging_collisions_hint())) {
+	if (is_inside_tree() && (Engine::get_singleton()->is_editor_hint() || PhysicsServer2D::get_singleton()->debug_is_enabled())) {
 		queue_redraw();
 	}
 }
@@ -216,7 +217,7 @@ void ShapeCast2D::_notification(int p_what) {
 		case NOTIFICATION_DRAW: {
 #ifdef TOOLS_ENABLED
 			ERR_FAIL_COND(!is_inside_tree());
-			if (!Engine::get_singleton()->is_editor_hint() && !get_tree()->is_debugging_collisions_hint()) {
+			if (!Engine::get_singleton()->is_editor_hint() && !PhysicsServer2D::get_singleton()->debug_is_enabled()) {
 				break;
 			}
 			if (shape.is_null()) {
@@ -290,7 +291,7 @@ void ShapeCast2D::_update_shapecast_state() {
 
 	Transform2Di gt = get_global_transform_i();
 
-	PhysicsDirectSpaceState2D::ShapeParameters params;
+	PS2DT::ShapeParameters params;
 	params.shape_rid = shape_rid;
 	params.transform = gt;
 	params.motion = gt.basis_xform(target_position);
@@ -319,7 +320,7 @@ void ShapeCast2D::_update_shapecast_state() {
 
 	bool intersected = true;
 	while (intersected && result.size() < max_results) {
-		PhysicsDirectSpaceState2D::ShapeRestInfo info;
+		PS2DT::ShapeRestInfo info;
 		intersected = dss->rest_info(params, &info);
 		if (intersected) {
 			result.push_back(info);
@@ -341,18 +342,18 @@ void ShapeCast2D::add_exception_rid(const RID &p_rid) {
 	exclude.insert(p_rid);
 }
 
-void ShapeCast2D::add_exception(RequiredParam<const CollisionObject2D> rp_node) {
-	EXTRACT_PARAM_OR_FAIL_MSG(p_node, rp_node, "The passed Node must be an instance of CollisionObject2D.");
-	add_exception_rid(p_node->get_rid());
+void ShapeCast2D::add_exception(RequiredParam<const CollisionObject2D> p_node) {
+	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject2D.");
+	add_exception_rid(node->get_rid());
 }
 
 void ShapeCast2D::remove_exception_rid(const RID &p_rid) {
 	exclude.erase(p_rid);
 }
 
-void ShapeCast2D::remove_exception(RequiredParam<const CollisionObject2D> rp_node) {
-	EXTRACT_PARAM_OR_FAIL_MSG(p_node, rp_node, "The passed Node must be an instance of CollisionObject2D.");
-	remove_exception_rid(p_node->get_rid());
+void ShapeCast2D::remove_exception(RequiredParam<const CollisionObject2D> p_node) {
+	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject2D.");
+	remove_exception_rid(node->get_rid());
 }
 
 void ShapeCast2D::clear_exceptions() {
@@ -379,7 +380,7 @@ Array ShapeCast2D::get_collision_result() const {
 	Array ret;
 
 	for (int i = 0; i < result.size(); ++i) {
-		const PhysicsDirectSpaceState2D::ShapeRestInfo &sri = result[i];
+		const PS2DT::ShapeRestInfo &sri = result[i];
 
 		Dictionary col;
 		col["point"] = sri.point;
@@ -470,4 +471,8 @@ void ShapeCast2D::_bind_methods() {
 
 ShapeCast2D::ShapeCast2D() {
 	set_hide_clip_children(true);
+
+#ifdef DEBUG_ENABLED
+	PhysicsServer2D::get_singleton()->connect("_debug_changed", callable_mp((CanvasItem *)this, &CanvasItem::queue_redraw));
+#endif
 }

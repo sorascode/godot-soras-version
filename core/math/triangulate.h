@@ -42,27 +42,19 @@ class Triangulate {
 public:
 	// triangulate a contour/polygon, places results in STL vector
 	// as series of triangles.
-	static bool triangulate(const Vector<Vector2> &contour, Vector<int> &result);
-	static bool triangulate(const Vector<Vector2i> &contour, Vector<int> &result);
+	static bool triangulate(const Vector<Vector2> &p_contour, Vector<int> &r_result);
+	static bool triangulate(const Vector<Vector2i> &p_contour, Vector<int> &r_result);
 
 	// compute area of a contour/polygon
-	static real_t get_area(const Vector<Vector2> &contour);
-	static real_t get_area(const Vector<Vector2i> &contour);
+	static real_t get_area(const Vector<Vector2> &p_contour);
+	static real_t get_area(const Vector<Vector2i> &p_contour);
 
 	// decide if point Px/Py is inside triangle defined by
 	// (Ax,Ay) (Bx,By) (Cx,Cy)
-	static bool is_inside_triangle(real_t Ax, real_t Ay,
-			real_t Bx, real_t By,
-			real_t Cx, real_t Cy,
-			real_t Px, real_t Py,
-			bool include_edges);
-	static bool is_inside_triangle(int32_t Ax, int32_t Ay,
-								   int32_t Bx, int32_t By,
-								   int32_t Cx, int32_t Cy,
-								   int32_t Px, int32_t Py,
-								   bool include_edges);
+	static bool is_inside_triangle(real_t p_ax, real_t p_ay, real_t p_bx, real_t p_by, real_t p_cx, real_t p_cy, real_t p_px, real_t p_py, bool p_include_edges);
+	static bool is_inside_triangle(int32_t p_ax, int32_t p_ay, int32_t p_bx, int32_t p_by, int32_t p_cx, int32_t p_cy, int32_t p_px, int32_t p_py, bool p_include_edges);
 
 private:
-	static bool snip(const Vector<Vector2> &p_contour, int u, int v, int w, int n, const Vector<int> &V, bool relaxed);
-	static bool snip(const Vector<Vector2i> &p_contour, int u, int v, int w, int n, const Vector<int> &V, bool relaxed);
+	static bool snip(const Vector<Vector2> &p_contour, int p_u, int p_v, int p_w, int p_n, const Vector<int> &p_values, bool p_relaxed);
+	static bool snip(const Vector<Vector2i> &p_contour, int p_u, int p_v, int p_w, int p_n, const Vector<int> &p_values, bool p_relaxed);
 };
