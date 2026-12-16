@@ -146,7 +146,7 @@ struct [[nodiscard]] AABB {
 	explicit operator String() const;
 
 	AABB() = default;
-	constexpr AABB(const Vector3i &p_pos, const Vector3 &p_size) :
+ 	constexpr AABB(const Vector3i &p_pos, const Vector3i &p_size) :
 			position(p_pos),
 			size(p_size) {
 	}
