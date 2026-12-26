@@ -401,3 +401,4 @@ godot_macos_editor.app
 macos_template.app
 macos.zip
 build-*.sh
+build-*.bat
